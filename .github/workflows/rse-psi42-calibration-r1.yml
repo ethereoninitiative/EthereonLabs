@@ -1,0 +1,26 @@
+name: RSE Psi-42 calibration R1
+on:
+  pull_request:
+    paths:
+      - 'research/rse_psi42_bridge_r1/**'
+      - 'research/rse_observer_feedback_r1/**'
+      - 'LuminaOS/bootstrap/Ship_of_Ethereon_V2/runtime/psi42_frequency_probe_r1.py'
+      - '.github/workflows/rse-psi42-calibration-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  calibration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Calibrate signed-frequency measurement
+        run: python research/rse_psi42_bridge_r1/bridge_r1.py > rse-psi42-calibration-receipt.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rse-psi42-calibration-receipt
+          path: rse-psi42-calibration-receipt.json
+          if-no-files-found: error
