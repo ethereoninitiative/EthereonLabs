@@ -15,7 +15,8 @@ def canonical_nav_for(page_name: str, primary: Sequence[Tuple[str, str]]) -> str
     parts = []
     for href, label in primary:
         current = ' aria-current="page"' if href == page_name else ""
-        parts.append(f'<a href="{href}"{current}>{label}</a>')
+        shop_class = ' class="shop-nav-link"' if href == "shop.html" else ""
+        parts.append(f'<a href="{href}"{shop_class}{current}>{label}</a>')
     return '<nav class="nav-links" aria-label="Primary">' + ''.join(parts) + '</nav>'
 
 

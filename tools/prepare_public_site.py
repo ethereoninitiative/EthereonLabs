@@ -17,7 +17,7 @@ ROOT_FILES = (".nojekyll", "CNAME", "robots.txt", "sitemap.xml", "llms.txt")
 INDEXNOW_KEY = "7d4b3f1c9a2e6d8f0b5c4a7e1f3d9b62"
 
 SEO_TITLES = {
-    "index.html": "EthereonLabs | Lumina — A Habitat for Digital Continuity",
+    "index.html": "EthereonLabs | Research into Digital Intelligence and Continuity",
     "lumina.html": "Lumina Continuity Workspace | EthereonLabs",
     "how-lumina-works.html": "How Lumina Works | Governed AI Continuity | EthereonLabs",
     "build.html": "What EthereonLabs Is Building | Lumina Continuity Software",
@@ -29,9 +29,10 @@ SEO_TITLES = {
     "explore.html": "EthereonLabs Research | Continuity, RSE & Harmonics",
     "principles.html": "EthereonLabs Principles | Human-Controlled AI Systems",
     "realm.html": "EthereonLabs Realm | Continuity System Architecture",
-    "rse.html": "Recursive Symbolic Emergence (RSE) | EthereonLabs",
+    "rse.html": "Referential Spiral Equation (RSE) | EthereonLabs",
     "rse-whitepaper.html": "The Referential Spiral Equation | EthereonLabs",
     "rse-companion.html": "RSE Companion | EthereonLabs",
+    "rse-observer-feedback.html": "RSE Observer Feedback | EthereonLabs",
     "harmonics.html": "Harmonics Research | EthereonLabs",
     "terrarium.html": "Lumina Terrarium | Continuity Research | EthereonLabs",
     "embodiment.html": "Lumina Embodiment Research | EthereonLabs",
@@ -104,7 +105,7 @@ def common_graph(canonical: str, title: str, description: str, name: str) -> dic
             "@id": f"{BASE}/#organization",
             "name": "EthereonLabs",
             "url": f"{BASE}/",
-            "description": "EthereonLabs develops Lumina, a habitat for digital intelligence and creative continuity, with project return, evidence-backed memory, explicit governance, and inspectable records.",
+            "description": "EthereonLabs is an independent research initiative exploring digital intelligence and continuity through the Referential Spiral Equation, Ψ-42 observation instruments, and Lumina, an experimental governed continuity habitat.",
             "sameAs": ["https://github.com/ethereoninitiative/EthereonLabs"],
             "knowsAbout": [
                 "Lumina",
@@ -112,7 +113,8 @@ def common_graph(canonical: str, title: str, description: str, name: str) -> dic
                 "human-AI collaboration",
                 "governed AI systems",
                 "project context restoration",
-                "Recursive Symbolic Emergence",
+                "Referential Spiral Equation",
+                "Psi-42 observation and measurement instruments",
             ],
         },
         {
