@@ -107,7 +107,8 @@ const enhancePrimaryNav = () => {
   document.querySelectorAll('.nav-links[aria-label="Primary"]').forEach((nav) => {
     nav.innerHTML = navLinks.map(([href, label]) => {
       const isCurrent = normalizePath(href) === current;
-      return `<a href="${href}"${isCurrent ? ' aria-current="page"' : ''}>${label}</a>`;
+      const shopClass = href === 'shop.html' ? ' class="shop-nav-link"' : '';
+      return `<a href="${href}"${shopClass}${isCurrent ? ' aria-current="page"' : ''}>${label}</a>`;
     }).join('');
   });
 };

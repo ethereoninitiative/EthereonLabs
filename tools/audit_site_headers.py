@@ -38,9 +38,17 @@ def main() -> int:
     drifted = []
     missing = []
     skipped = []
+    shop_return_ok = False
 
     for path in html_files:
-        links = extract_nav_links(path.read_text(encoding="utf-8"))
+        html = path.read_text(encoding="utf-8")
+        links = extract_nav_links(html)
+        # Shop intentionally uses a separate storefront header and return control.
+        if path.name == "shop.html" and links is None:
+            shop_return_ok = bool(re.search(r'<header[^>]*class="shop-header"[^>]*>.*?<a[^>]*class="[^"]*\breturn-control\b[^"]*"[^>]*href="index\.html"[^>]*>', html, re.DOTALL))
+            if shop_return_ok:
+                skipped.append(path.name)
+                continue
         if links is None:
             if path.name in INTENTIONAL_NO_NAV_PAGES:
                 skipped.append(path.name)
@@ -57,6 +65,7 @@ def main() -> int:
     print(f"intentional_no_nav={len(skipped)}")
     print(f"missing_nav={len(missing)}")
     print(f"drifted_nav={len(drifted)}")
+    print(f"shop_return_control={shop_return_ok}")
 
     if skipped:
         print("\nIntentional no-nav pages:")
