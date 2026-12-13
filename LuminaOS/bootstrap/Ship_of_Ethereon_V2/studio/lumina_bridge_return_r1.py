@@ -23,6 +23,7 @@ from lumina_return_host_repo_native_bridge_r1 import bounded_storage_root
 from project_return_repo_native_r1 import ProjectReturnStore
 from repo_paths_r1 import state_root as configured_state_root
 from resonant_return_panel_r1 import INPUT_SCHEMA, build_panel
+from temporal_orientation_navigator_r1 import INPUT_SCHEMA as TEMPORAL_INPUT_SCHEMA, build_orientation
 
 SCHEMA_VERSION = "lumina-bridge-return-r1"
 MAX_FILE_BYTES = 1_048_576
@@ -175,6 +176,7 @@ def load_bridge_return(*, state_root: Path | None = None, runtime_base: Path | N
         "schema_version": SCHEMA_VERSION, "observed_at": observed.isoformat(), "read_only": True,
         "status": "no_active_project", "verified": False, "project_id": None, "project_name": None,
         "panel": None, "freshness": None, "provenance": [], "host_linkage": None,
+        "temporal_orientation": None,
         "verification_scope": "local artifact agreement and stable source reads",
         "governance_verified": False, "signatures_verified": False, "execution_authorized": False,
         "authority_boundary": RETURN_AUTHORITY_BOUNDARY,
@@ -281,15 +283,28 @@ def load_bridge_return(*, state_root: Path | None = None, runtime_base: Path | N
         })
         reader.ensure_stable()
         age = max(0, int((observed - saved).total_seconds()))
+        # Saved-project age is not an encounter interval. Bridge has no prior
+        # encounter receipt, so leave that field explicitly unavailable.
+        temporal = build_orientation({
+            "schema_version": TEMPORAL_INPUT_SCHEMA, "scope_id": project_id,
+            "present": {"scope_id": project_id, "timestamp": observed.astimezone(timezone.utc).isoformat(),
+                        "source_ref": "bridge:caller-supplied-now" if now is not None else "bridge:local-wall-clock",
+                        "source_kind": "caller_declared" if now is not None else "host_wall_clock"},
+            "previous_encounter": None,
+            "saved_return": {"scope_id": project_id, "timestamp": saved.astimezone(timezone.utc).isoformat(),
+                             "source_ref": str(surface / "project_restores" / "latest" / f"{slug}.json"),
+                             "source_kind": "local_artifact"},
+            "saved_return_review_after_seconds": OLDER_AFTER_SECONDS,
+        })
         result.update(
-            status="ready", verified=True, panel=panel,
+            status="ready", verified=True, panel=panel, temporal_orientation=temporal,
             message="Saved return evidence agrees. Next directions await a governed cycle.",
             freshness={"saved_at": saved.isoformat(), "age_seconds": age,
                        "status": "older_saved_state" if age > OLDER_AFTER_SECONDS else "recent_saved_state",
                        "older_after_seconds": OLDER_AFTER_SECONDS, "stable_during_read": True},
         )
     except (OSError, ValueError, TypeError, KeyError, RecursionError) as exc:
-        result.update(status=getattr(exc, "status", "verification_failed"), message=str(exc), verified=False, panel=None)
+        result.update(status=getattr(exc, "status", "verification_failed"), message=str(exc), verified=False, panel=None, temporal_orientation=None)
     finally:
         result["provenance"] = reader.provenance()
     return result
