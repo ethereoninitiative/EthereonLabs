@@ -53,6 +53,7 @@ class BridgeReturnTrial(unittest.TestCase):
         result = self.load()
         self.assertFalse(result['verified'])
         self.assertIsNone(result['panel'])
+        self.assertIsNone(result['temporal_orientation'])
         return result
 
     def test_real_owner_two_checkpoint_relationship_and_no_permission(self):
@@ -64,6 +65,20 @@ class BridgeReturnTrial(unittest.TestCase):
         for row in self.good['panel']['candidate_trajectories']:
             self.assertEqual(row['reported_governance']['status'], 'deferred')
             self.assertFalse(row['reachable_in_supplied_snapshot'])
+
+    def test_temporal_orientation_uses_saved_age_not_encounter_gap(self):
+        temporal = self.good["temporal_orientation"]
+        self.assertEqual(temporal["encounter_interval"]["status"], "unavailable")
+        self.assertIsNone(temporal["previous_encounter"])
+        self.assertEqual(temporal["saved_return_age"]["status"], "known")
+        self.assertEqual(temporal["saved_return_age"]["elapsed_microseconds"] // 1000000,
+                         self.good["freshness"]["age_seconds"])
+        self.assertEqual(temporal["saved_return"]["source_ref"], str(self.paths["project_return"]))
+        self.assertFalse(temporal["execution_authorized"])
+        self.assertFalse(temporal["ongoing_cognition_inferred"])
+        later = self.load(now=self.now + timedelta(days=3))
+        self.assertTrue(later["temporal_orientation"]["review_policy"]["threshold_exceeded"])
+        self.assertEqual(later["temporal_orientation"]["encounter_interval"]["status"], "unavailable")
 
     def test_focus_matches_actual_continue_preflight(self):
         expected = LuminaContinueController(runner=self.runner).preflight(project_id='bridge-trial')
