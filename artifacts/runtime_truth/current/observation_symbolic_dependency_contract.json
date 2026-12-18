@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "generated_at": "2026-12-14T03:43:41.344897+00:00",
+  "generated_at": "2026-12-18T03:01:45.135035+00:00",
   "authority_scope": "ephemeral_observation_state",
   "symbolic_context_present_allowed": true,
   "symbolic_dependency_allowed": false,
