@@ -1,0 +1,28 @@
+name: Psi-42 IRP waveform exchange R3
+on:
+  pull_request:
+    paths:
+      - 'research/psi42_reciprocal_exchange_r1/**'
+      - 'LuminaOS/bootstrap/Ship_of_Ethereon_V2/runtime/interresident_resonance*'
+      - 'LuminaOS/bootstrap/Ship_of_Ethereon_V2/runtime/psi42_*'
+      - '.github/workflows/psi42-irp-exchange-r3.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  exchange:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: R3 interresident exchange
+        run: python research/psi42_reciprocal_exchange_r1/irp_exchange_r3.py > psi42-r3-receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: psi42-irp-exchange-r3-receipt
+          path: psi42-r3-receipt.json
+          if-no-files-found: error
