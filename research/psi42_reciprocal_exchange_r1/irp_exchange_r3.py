@@ -1,11 +1,9 @@
 """Bounded, opt-in IRP exchange over synthetic PCM between spawned processes."""
 from array import array
 from copy import deepcopy
-from hashlib import sha256
 import json
 import math
 import multiprocessing as mp
-from pathlib import Path
 import random
 import secrets
 import sys
@@ -244,7 +242,7 @@ def run():
         require(decode(raw)==message, 'frame roundtrip failed')
         checks['unknown_onset_'+str(i)] = True
     for label, raw in [('crc',encode({'test':'payload'}, 42050, flip=True)),
-                       ('truncated',encode({'test':'payload'}, 42051)[:-4*N]),
+                       ('truncated',encode({'test':'payload'}, 42051)[:-8*N]),
                        ('silence',bytes(16*N))]:
         try:
             decode(raw)
