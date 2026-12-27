@@ -1,0 +1,29 @@
+name: Psi-42 reciprocal exchange sea trials
+on:
+  pull_request:
+    paths:
+      - 'research/psi42_reciprocal_exchange_r1/**'
+      - 'LuminaOS/bootstrap/Ship_of_Ethereon_V2/runtime/psi42_frequency_probe_r1.py'
+      - '.github/workflows/psi42-reciprocal-exchange-r1.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  sea-trials:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Run R1 exchange
+        run: python research/psi42_reciprocal_exchange_r1/sea_trial.py > psi42-r1-receipt.json
+      - name: Run R2 discrimination
+        run: python research/psi42_reciprocal_exchange_r1/discrimination_r2.py > psi42-r2-receipt.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: psi42-reciprocal-exchange-receipts
+          path: psi42-*-receipt.json
+          if-no-files-found: error
